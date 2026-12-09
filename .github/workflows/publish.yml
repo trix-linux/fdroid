@@ -1,0 +1,43 @@
+name: Publish AstraSignal F-Droid repo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  APK_NAME: AstraSignal-android-8.38.2-astra.1-arm64-v8a.apk
+  APK_URL: https://github.com/dedsec-reth0/AstraSignal/releases/download/astra-1/AstraSignal-android-8.38.2-astra.1-arm64-v8a.apk
+  APK_SHA256: 593ece7d2f017837c9af6344bc7ab6370c8f405353d06a112f984fa684d5fd72
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify APK
+        run: |
+          curl -fSL --retry 3 "$APK_URL" -o "repo/$APK_NAME"
+          echo "$APK_SHA256  repo/$APK_NAME" | sha256sum -c -
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
