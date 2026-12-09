@@ -30,14 +30,14 @@ jobs:
 
       - name: Download and verify APK
         run: |
-          curl -fSL --retry 3 "$APK_URL" -o "repo/$APK_NAME"
-          echo "$APK_SHA256  repo/$APK_NAME" | sha256sum -c -
+          curl -fSL --retry 3 "$APK_URL" -o "public/repo/$APK_NAME"
+          echo "$APK_SHA256  public/repo/$APK_NAME" | sha256sum -c -
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: repo
+          path: public
 
       - id: deploy
         uses: actions/deploy-pages@v4
